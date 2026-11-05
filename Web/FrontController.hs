@@ -14,6 +14,7 @@ import Web.Controller.Grades ()
 import Web.Controller.Enrollments ()
 import Web.Controller.Courses ()
 import Web.Controller.Students ()
+import Web.Controller.StudentConfidentialNotes ()
 import Web.Controller.Static ()
 import Web.Controller.ClassSessions ()
 import Web.Controller.AcademicPeriods ()
@@ -31,6 +32,7 @@ instance FrontController WebApplication where
         , parseRoute @GradesController
         , parseRoute @EnrollmentsController
         , parseRoute @CoursesController
+        , parseRoute @StudentConfidentialNotesController
         , parseRoute @StudentsController
         , parseRoute @ClassSessionsController
         , parseRoute @AcademicPeriodsController
