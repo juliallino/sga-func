@@ -10,6 +10,7 @@ import System.Environment (getEnv)
 import System.Exit (die)
 import qualified Text.Read as Read
 import Control.Exception (SomeException)
+import Data.Time.Calendar (fromGregorian)
 
 ensure :: Bool -> IO ()
 ensure condition = unless condition (error "Demonstração recusada: configuração, identidade ou manifesto divergente")
@@ -46,10 +47,11 @@ seedMain = do
         ensure (local && (database == "sga_demo" || "sga_demo_" `Text.isPrefixOf` database))
         withTransaction do
             unsafeSqlExecDiscardResult "SET LOCAL lock_timeout = '5s'" ()
-            unsafeSqlExecDiscardResult "LOCK TABLE users,students,teachers,courses,subjects,teacher_subjects,enrollments,grades IN SHARE ROW EXCLUSIVE MODE" ()
+            unsafeSqlExecDiscardResult "LOCK TABLE users,students,teachers,courses,subjects,academic_periods,teacher_subjects,enrollments,grades IN SHARE ROW EXCLUSIVE MODE" ()
             before <- snapshot
             _ <- adminAccount adminPassword
             course <- demoCourse
+            period <- demoPeriod
             forEach offerings \(code, title, registration, name, email) -> do
                 subject <- demoSubject course code title
                 teacher <- demoTeacher registration name email teacherPassword
@@ -69,7 +71,7 @@ seedMain = do
                             existing <- query @Enrollment |> filterWhere (#studentId, unpackId student.id) |> filterWhere (#subjectId, unpackId subject.id) |> fetchOneOrNothing
                             enrollment <- case existing of
                                 Just record -> pure record
-                                Nothing -> newRecord @Enrollment |> set #studentId (unpackId student.id) |> set #subjectId (unpackId subject.id) |> set #status Active |> createRecord
+                                Nothing -> newRecord @Enrollment |> set #studentId (unpackId student.id) |> set #subjectId (unpackId subject.id) |> set #academicPeriodId (Just (unpackId period.id)) |> set #status Active |> createRecord
                             forEach (filter (\r -> rowFirst r == registration && r !! 1 == code && finalField r == "initial") assessments) \assessment -> case assessment of
                                 [_, _, title, scoreText, weightText, _] -> do
                                     old <- query @Grade |> filterWhere (#enrollmentId, unpackId enrollment.id) |> filterWhere (#assessmentName, title) |> fetch
@@ -85,7 +87,20 @@ seedMain = do
             after <- snapshot
             -- Existing users, hashes, scores and all other records are immutable here.
             ensure (all (`elem` after) before)
-        putStrLn ("Demonstração pronta: curso, cinco disciplinas/docentes, dez estudantes, 50 matrículas e 120 avaliações iniciais. Nenhuma senha existente foi alterada." :: Text)
+        putStrLn ("Demonstração pronta: curso, período 2026.2, cinco disciplinas/docentes, dez estudantes, 50 matrículas e 120 avaliações iniciais. Nenhuma senha existente foi alterada." :: Text)
+
+-- Semestre letivo das matrículas da demonstração. Um 2026.2 já cadastrado é
+-- reutilizado como está (a carga nunca altera registros existentes).
+demoPeriod :: (?modelContext :: ModelContext) => IO AcademicPeriod
+demoPeriod = do
+    existing <- query @AcademicPeriod |> filterWhere (#name, "2026.2") |> fetchOneOrNothing
+    case existing of
+        Just period -> pure period
+        Nothing -> newRecord @AcademicPeriod
+            |> set #name "2026.2"
+            |> set #startsOn (fromGregorian 2026 8 3)
+            |> set #endsOn (fromGregorian 2026 12 18)
+            |> createRecord
 
 secret :: String -> IO Text
 secret name = do
