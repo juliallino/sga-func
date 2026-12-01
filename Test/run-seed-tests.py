@@ -51,7 +51,7 @@ def seed(database='sga_demo_seed', *options, custom_env=None, check=True):
                 '--confirm', 'development-demo', *options], custom_env=custom_env, check=check)
 
 
-TABLES = ['users', 'students', 'teachers', 'courses', 'subjects', 'teacher_subjects', 'enrollments', 'grades']
+TABLES = ['users', 'students', 'teachers', 'courses', 'subjects', 'academic_periods', 'teacher_subjects', 'enrollments', 'grades']
 
 
 def fingerprint(database='sga_demo_seed'):
@@ -79,6 +79,11 @@ try:
     result = run([demo.tool('runghc'), '-ignore-dot-ghci', '-i.', '-ibuild', '-iConfig', *flags,
                   'Test/SeedSecurity.hs'], custom_env=test_env)
     print(result.stdout, flush=True)
+    # Todas as 50 matrículas da demonstração ficam no período letivo 2026.2.
+    assert sql("SELECT name||'|'||starts_on||'|'||ends_on FROM academic_periods") == '2026.2|2026-08-03|2026-12-18'
+    assert sql("SELECT count(*) FROM enrollments e JOIN academic_periods p ON p.id=e.academic_period_id WHERE p.name='2026.2'") == '50'
+    assert sql('SELECT count(*) FROM enrollments WHERE academic_period_id IS NULL') == '0'
+    print('PASS: 50 matrículas no período 2026.2.', flush=True)
     before = fingerprint()
     seed()
     assert fingerprint() == before
@@ -112,14 +117,14 @@ try:
     assert fingerprint() == before
     direct = dict(test_env, IHP_ENV='Production', SGA_DEMO_CONFIRM='development-demo')
     assert run([demo.tool('runghc'), '-ignore-dot-ghci', '-i.', '-ibuild', '-iConfig', *flags,
-                'Application/Script/SeedDemo.hs'], custom_env=direct, check=False).returncode != 0
+                'scripts/SeedDemoMain.hs'], custom_env=direct, check=False).returncode != 0
     assert fingerprint() == before
     assert seed('app', check=False).returncode != 0
     # Also exercise the Haskell guard independently of the wrapper, on a second disposable DB.
     run([demo.tool('createdb'), '-h', str(work), '-p', port, 'app'])
     direct = dict(test_env, DATABASE_URL=url('app'), SGA_DEMO_CONFIRM='development-demo')
     assert run([demo.tool('runghc'), '-ignore-dot-ghci', '-i.', '-ibuild', '-iConfig', *flags,
-                'Application/Script/SeedDemo.hs'], custom_env=direct, check=False).returncode != 0
+                'scripts/SeedDemoMain.hs'], custom_env=direct, check=False).returncode != 0
     assert sql("SELECT count(*) FROM pg_tables WHERE schemaname='public'", 'app') == '0'
     missing = {k: v for k, v in env.items() if k not in demo.PASSWORD_VARIABLES}
     assert seed(custom_env=missing, check=False).returncode != 0

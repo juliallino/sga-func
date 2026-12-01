@@ -34,7 +34,9 @@
     e os períodos não podem se sobrepor.
   - Período com matrículas não pode ser excluído.
 - Cada matrícula tem um **período letivo**. Na nova matrícula, o sistema sugere o
-  período em andamento. Matrículas antigas ficam "Sem período" até o Admin editar.
+  período em andamento. A migração `1796146408.sql` coloca as matrículas que
+  estavam sem período no **2026.2** (03/08 a 18/12/2026), criando esse período
+  se necessário; a carga de demonstração também cria as 50 matrículas em 2026.2.
 - O estudante pode **refazer** uma disciplina em outro período: a regra de
   unicidade passou de (estudante, disciplina) para (estudante, disciplina, período).
   Nas médias por curso e nos rankings vale a matrícula do período mais recente.
@@ -50,8 +52,9 @@ Migrações aditivas, aplicadas com `migrate`:
 | --- | --- |
 | `1795726632.sql` | Acrescenta `inactive` ao tipo `enrollment_status`. |
 | `1795726633.sql` | Cria `academic_periods`, acrescenta `enrollments.academic_period_id` (opcional) e troca a unicidade por `(student_id, subject_id, academic_period_id) NULLS NOT DISTINCT`. |
+| `1796146408.sql` | Dados: matrículas sem período passam para o 2026.2 (cria o período se houver matrícula sem período). |
 
-Nenhum dado existente é apagado ou alterado. `NULLS NOT DISTINCT` exige
+Nenhum dado existente é apagado; a última migração só preenche o período das matrículas que estavam sem período. `NULLS NOT DISTINCT` exige
 PostgreSQL 15 ou mais recente.
 
 ## Código e testes

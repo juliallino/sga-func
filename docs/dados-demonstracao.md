@@ -80,12 +80,13 @@ redefinam senhas, excluam registros ou ignorem conflitos.
 | Registro | Quantidade | Identificação |
 | --- | --- | --- |
 | Curso | 1 | `DEMO-CC`, Ciência da Computação; carga representativa de 300 h |
+| Período letivo | 1 | `2026.2`, de 03/08 a 18/12/2026 (reutilizado se já existir) |
 | Disciplinas | 5 | `DEMO-ALG`, `DEMO-BD`, `DEMO-ES`, `DEMO-REDES`, `DEMO-PF`; 60 h cada |
 | Professores e contas Teacher | 5 | `DEMO-DOC-001` a `DEMO-DOC-005` |
 | Vínculos docentes | 5 | Um professor por disciplina |
 | Estudantes e contas Student | 10 | `DEMO-V2-001` a `DEMO-V2-010` |
 | Conta Admin | 1 | `admin.demo@example.test` |
-| Matrículas | 50 | Cinco por estudante, dez por disciplina |
+| Matrículas | 50 | Cinco por estudante, dez por disciplina, todas no período 2026.2 |
 | Avaliações iniciais | 120 | Três por matrícula dos primeiros oito estudantes |
 
 Os UUIDs são gerados pelo PostgreSQL. Relacionamentos são resolvidos por códigos
