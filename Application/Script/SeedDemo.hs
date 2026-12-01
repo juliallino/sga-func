@@ -1,4 +1,4 @@
-module Application.Script.SeedDemo (run) where
+module Application.Script.SeedDemo (main, run) where
 
 import Application.Script.Prelude hiding (run)
 import Config
@@ -24,8 +24,11 @@ offerings =
     , ("DEMO-PF", "Programação Funcional", "DEMO-DOC-005", "Ricardo Souza", "docente.funcional@example.test")
     ]
 
+main :: IO ()
+main = seedMain `catch` (\(_ :: SomeException) -> die "Demonstração interrompida; consultas e credenciais omitidas.")
+
 run :: Script
-run = seedMain `catch` (\(_ :: SomeException) -> die "Demonstração interrompida; consultas e credenciais omitidas.")
+run = main
 
 seedMain :: IO ()
 seedMain = do
