@@ -8,6 +8,8 @@ import Web.Routes
 import Application.Helper.View
 import qualified Network.Wai as Wai
 import qualified Data.Text as Text
+import IHP.FlashMessages (theFlashMessages)
+import Network.Wai.Middleware.FlashMessages (FlashMessage (..))
 
 defaultLayout :: (?request :: Request) => Html -> Html
 defaultLayout inner = [hsx|
@@ -36,7 +38,7 @@ renderPortal inner = case currentUserOrNothing @User of
     Nothing -> [hsx|
         <div class="login-page">
             <div class="login-brand"><span class="brand-mark">{moduleIcon "students"}</span><span><strong>SGA</strong><small>Portal Acadêmico</small></span></div>
-            <main id="main-content" class="login-card">{renderFlashMessages}{inner}</main>
+            <main id="main-content" class="login-card">{renderLoginFlashMessages}{inner}</main>
             <p class="login-footer">Sistema de Gestão Acadêmica</p>
         </div>
     |]
@@ -57,6 +59,12 @@ renderPortal inner = case currentUserOrNothing @User of
             <main id="main-content" class="portal-main"><div class="portal-content">{renderFlashMessages}{inner}</div><footer class="portal-footer">SGA · Sistema de Gestão Acadêmica</footer></main>
         </div>
     |]
+
+renderLoginFlashMessages :: (?request :: Request) => Html
+renderLoginFlashMessages = fromCSSFramework #styledFlashMessages (map translateMessage theFlashMessages)
+    where
+        translateMessage (ErrorFlashMessage "Invalid Credentials") = ErrorFlashMessage "Credenciais inválidas"
+        translateMessage message = message
 
 initial :: Text -> Text
 initial name = if null name then "?" else Text.toUpper (Text.take 1 name)
