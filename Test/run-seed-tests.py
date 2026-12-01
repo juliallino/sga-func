@@ -117,14 +117,14 @@ try:
     assert fingerprint() == before
     direct = dict(test_env, IHP_ENV='Production', SGA_DEMO_CONFIRM='development-demo')
     assert run([demo.tool('runghc'), '-ignore-dot-ghci', '-i.', '-ibuild', '-iConfig', *flags,
-                'scripts/SeedDemoMain.hs'], custom_env=direct, check=False).returncode != 0
+                'Test/SeedDemoMain.hs'], custom_env=direct, check=False).returncode != 0
     assert fingerprint() == before
     assert seed('app', check=False).returncode != 0
     # Also exercise the Haskell guard independently of the wrapper, on a second disposable DB.
     run([demo.tool('createdb'), '-h', str(work), '-p', port, 'app'])
     direct = dict(test_env, DATABASE_URL=url('app'), SGA_DEMO_CONFIRM='development-demo')
     assert run([demo.tool('runghc'), '-ignore-dot-ghci', '-i.', '-ibuild', '-iConfig', *flags,
-                'scripts/SeedDemoMain.hs'], custom_env=direct, check=False).returncode != 0
+                'Test/SeedDemoMain.hs'], custom_env=direct, check=False).returncode != 0
     assert sql("SELECT count(*) FROM pg_tables WHERE schemaname='public'", 'app') == '0'
     missing = {k: v for k, v in env.items() if k not in demo.PASSWORD_VARIABLES}
     assert seed(custom_env=missing, check=False).returncode != 0

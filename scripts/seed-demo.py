@@ -106,7 +106,7 @@ def main():
         if line.startswith(':set -X') or line.startswith(':set -W'):
             flags.extend(line[5:].split())
     run([tool('runghc'), '-ignore-dot-ghci', '-i.', '-ibuild', '-iConfig', *flags,
-         'scripts/SeedDemoMain.hs'], env)
+         'Test/SeedDemoMain.hs'], env)
     print('Demonstração pronta: 1 Admin, 5 Teacher, 10 Student; 50 matrículas e 120 avaliações iniciais.')
     print('Contas existentes e senhas preservadas. Nenhuma mensagem enviada.')
 
