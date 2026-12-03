@@ -1,24 +1,33 @@
 name: Test
+
 on:
   push:
-    branches: [master, main]
+    branches: [master, main, 'fix/**']
   pull_request:
     branches: [master, main]
+
 jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-    - uses: actions/checkout@v6
-    - uses: wimpysworld/nothing-but-nix@main
-      with:
-        hatchet-protocol: 'rampage'
-    - uses: DeterminateSystems/nix-installer-action@main
-      with:
-        determinate: true
-        extra-conf: "lazy-trees = true"
-    - uses: cachix/cachix-action@v16
-      with:
-        name: digitallyinduced
-        skipPush: true
-    - uses: DeterminateSystems/magic-nix-cache-action@main
-    - run: nix flake check --impure -L
+      - uses: actions/checkout@v6
+
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - uses: DeterminateSystems/nix-installer-action@main
+        with:
+          determinate: true
+          extra-conf: "lazy-trees = true"
+
+      - uses: cachix/cachix-action@v16
+        with:
+          name: digitallyinduced
+          skipPush: true
+
+      - uses: DeterminateSystems/magic-nix-cache-action@main
+
+      - name: Check flake and build project
+        run: nix flake check --impure -L
